@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 226 60% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 226 60% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 226 60% 10%;
+    --primary: 223 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 24% 96%;
+    --secondary-foreground: 226 60% 10%;
+    --muted: 220 22% 97%;
+    --muted-foreground: 222 14% 44%;
+    --accent: 191 100% 95%;
+    --accent-foreground: 226 60% 10%;
+    --destructive: 0 76% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 18% 91%;
+    --input: 220 18% 89%;
+    --ring: 223 100% 50%;
+    --chart-1: 223 100% 50%;
+    --chart-2: 191 100% 50%;
+    --chart-3: 226 60% 20%;
+    --chart-4: 213 90% 66%;
+    --chart-5: 196 80% 70%;
+    --radius: 0.875rem;
+    --navy: 226 60% 10%;
+    --electric: 223 100% 50%;
+    --cyan: 191 100% 50%;
+    --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+
+  ::selection {
+    background: hsl(var(--electric));
+    color: #fff;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
