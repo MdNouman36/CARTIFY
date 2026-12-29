@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { COUPONS, PRODUCTS, productById } from "@/lib/catalog";
+import { COUPONS, PRODUCTS } from "@/lib/catalog";
+import { normalizeProductRecord } from "@/lib/marketplace/normalization";
 
 const STORAGE_KEY = "cartify-store-v1";
 const FREE_SHIPPING_OVER = 999;
@@ -14,6 +15,8 @@ export function StoreProvider({ children }) {
   const [user, setUser] = useState(null);
   const [coupon, setCoupon] = useState(null);
   const [orders, setOrders] = useState([]);
+  const [products, setProducts] = useState(PRODUCTS);
+  const [productsLoading, setProductsLoading] = useState(true);
 
   useEffect(() => {
     try {
@@ -33,6 +36,31 @@ export function StoreProvider({ children }) {
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return undefined;
+    let cancelled = false;
+
+    fetch("/api/public-routes/products")
+      .then((response) => {
+        if (!response.ok) throw new Error("Failed to load products");
+        return response.json();
+      })
+      .then((data) => {
+        if (cancelled || !Array.isArray(data)) return;
+        setProducts(data.map(normalizeProductRecord));
+      })
+      .catch(() => {
+        // Keep the curated catalogue available if the marketplace endpoint is unavailable.
+      })
+      .finally(() => {
+        if (!cancelled) setProductsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated]);
+
+  useEffect(() => {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(
@@ -47,10 +75,10 @@ export function StoreProvider({ children }) {
   const value = useMemo(() => {
     const cartLines = cart
       .map((line) => {
-        const product = productById(line.id);
+        const product = products.find((item) => item.id === line.id);
         return product ? { ...product, qty: line.qty } : null;
       })
-      .filter(Boolean);
+      .filter((line) => line && (!line.source || line.source === "curated"));
 
     const cartCount = cartLines.reduce((sum, line) => sum + line.qty, 0);
     const subtotal = cartLines.reduce((sum, line) => sum + line.price * line.qty, 0);
@@ -60,6 +88,8 @@ export function StoreProvider({ children }) {
     const total = afterDiscount + shipping;
 
     const addToCart = (id, qty = 1) => {
+      const selectedProduct = products.find((item) => item.id === id);
+      if (selectedProduct && selectedProduct.source && selectedProduct.source !== "curated") return;
       setCart((prev) => {
         const existing = prev.find((line) => line.id === id);
         if (existing) {
@@ -126,11 +156,13 @@ export function StoreProvider({ children }) {
       shipping,
       total,
       wishlist,
-      wishlistProducts: wishlist.map(productById).filter(Boolean),
+      wishlistProducts: wishlist.map((id) => products.find((item) => item.id === id)).filter(Boolean),
       coupon,
       user,
       orders,
       allOrders: [...orders],
+      products,
+      productsLoading,
       addToCart,
       setQty,
       removeFromCart,
@@ -143,7 +175,7 @@ export function StoreProvider({ children }) {
       updateUser: (patch) => setUser((prev) => ({ ...(prev || {}), ...patch })),
       placeOrder,
     };
-  }, [hydrated, cart, wishlist, user, coupon, orders]);
+  }, [hydrated, cart, wishlist, user, coupon, orders, products, productsLoading]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

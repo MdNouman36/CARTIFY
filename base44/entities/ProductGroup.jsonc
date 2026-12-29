@@ -1,0 +1,32 @@
+{
+  "name": "ProductGroup",
+  "type": "object",
+  "description": "Canonical product identity used to compare offers from approved marketplace sources. Groups are never created from title similarity alone.",
+  "properties": {
+    "groupKey": { "type": "string", "description": "Stable canonical key derived from a verified product identifier or brand/model pair." },
+    "canonicalKey": { "type": "string" },
+    "title": { "type": "string" },
+    "brand": { "type": "string" },
+    "modelNumber": { "type": "string" },
+    "gtin": { "type": "string" },
+    "ean": { "type": "string" },
+    "upc": { "type": "string" },
+    "mpn": { "type": "string" },
+    "category": { "type": "string" },
+    "description": { "type": "string" },
+    "imageUrl": { "type": "string" },
+    "matchConfidence": { "type": "number" },
+    "matchStatus": { "type": "string", "enum": ["auto_matched", "manual_review", "unmatched"] },
+    "lastMatchedAt": { "type": "string" },
+    "isPublished": { "type": "boolean" }
+  },
+  "required": [
+    "groupKey",
+    "canonicalKey",
+    "title",
+    "matchConfidence",
+    "matchStatus",
+    "lastMatchedAt",
+    "isPublished"
+  ]
+}

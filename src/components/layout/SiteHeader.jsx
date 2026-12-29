@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 const NAV = [
   { label: "Home", to: "/" },
   { label: "Shop All", to: "/products" },
+  { label: "Compare", to: "/compare" },
   { label: "New Arrivals", to: "/products", search: { sort: "new" } },
   { label: "Deals", to: "/products", search: { deals: "1" } },
 ];

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Heart } from "lucide-react";
+import { ExternalLink, Heart } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { Button } from "@/components/ui/button";
 import Rating from "@/components/product/Rating";
@@ -7,8 +7,22 @@ import { categoryName, money } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
+function formatFreshness(value) {
+  if (!value) return "unavailable";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "unavailable";
+  return date.toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  });
+}
+
 export default function ProductCard({ product }) {
   const { addToCart, toggleWishlist, wishlist } = useStore();
+  const isMarketplace = product.source && product.source !== "curated";
+  const marketplaceUrl = product.affiliateUrl || product.productUrl;
+  const marketplaceName = product.source === "amazon" ? "Amazon" : product.source === "flipkart" ? "Flipkart" : product.sourceName;
   const saved = wishlist.includes(product.id);
   const off = product.compareAt
     ? Math.round((1 - product.price / product.compareAt) * 100)
@@ -45,6 +59,11 @@ export default function ProductCard({ product }) {
                 -{off}%
               </span>
             )}
+            {product.source && product.source !== "curated" && (
+              <span className="rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-navy shadow-sm">
+                {product.sourceName}
+              </span>
+            )}
           </div>
         </div>
         <div className="flex flex-col gap-2 p-4 pb-14">
@@ -63,6 +82,16 @@ export default function ProductCard({ product }) {
               </span>
             )}
           </div>
+          {isMarketplace && (
+            <div className="space-y-1 text-[10px] leading-relaxed text-muted-foreground">
+              <p>Last checked by CARTIFY: {formatFreshness(product.lastSyncedAt || product.sourceUpdatedAt)}</p>
+              {product.source === "amazon" && (
+                <p>
+                  Product prices and availability are accurate as of the date/time indicated and are subject to change. Any price and availability information displayed on Amazon at the time of purchase will apply to the purchase of this product.
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </Link>
 
@@ -77,13 +106,28 @@ export default function ProductCard({ product }) {
       </button>
 
       <div className="pointer-events-none absolute inset-x-3 bottom-3 translate-y-3 opacity-0 transition-all duration-300 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100">
-        <Button
-          type="button"
-          onClick={() => addToCart(product.id)}
-          className="w-full rounded-xl bg-navy text-white shadow-lift hover:bg-electric"
-        >
-          Quick add
-        </Button>
+        {isMarketplace ? (
+          marketplaceUrl ? (
+            <Button asChild className="w-full rounded-xl bg-navy text-white shadow-lift hover:bg-electric">
+              <a href={marketplaceUrl} target="_blank" rel="sponsored nofollow noopener noreferrer">
+                View on {marketplaceName}
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            </Button>
+          ) : (
+            <Button disabled className="w-full rounded-xl bg-navy text-white shadow-lift">
+              Purchase link unavailable
+            </Button>
+          )
+        ) : (
+          <Button
+            type="button"
+            onClick={() => addToCart(product.id)}
+            className="w-full rounded-xl bg-navy text-white shadow-lift hover:bg-electric"
+          >
+            Quick add
+          </Button>
+        )}
       </div>
     </div>
   );
