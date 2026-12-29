@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import base44 from "@base44/vite-plugin";
-import { cloudflare } from "@cloudflare/vite-plugin";
+import netlify from "@netlify/vite-plugin-tanstack-start"; 
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
@@ -33,16 +33,15 @@ export default defineConfig({
       build: { sourcemap: true, rolldownOptions: { output: { sourcemapExcludeSources: true } } },
     },
   },
-  plugins: [
-    base44({
-      hmrNotifier: true,
-      navigationNotifier: true,
-      analyticsTracker: true,
-      visualEditAgent: true,
-    }),
-    // No inspector: a restarted dev server would race the old one for port 9229 and crash.
-    cloudflare({ viteEnvironment: { name: "ssr" }, inspectorPort: false }),
-    tanstackStart({ srcDirectory: "src" }),
-    react(),
-  ],
+ plugins: [
+  base44({
+    hmrNotifier: true,
+    navigationNotifier: true,
+    analyticsTracker: true,
+    visualEditAgent: true,
+  }),
+  tanstackStart({ srcDirectory: "src" }),
+  react(),
+  netlify(),
+],
 });
