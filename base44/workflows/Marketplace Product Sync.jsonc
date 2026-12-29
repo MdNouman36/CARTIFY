@@ -1,0 +1,37 @@
+{
+  "name": "Marketplace Product Sync",
+  "description": "Imports approved Amazon India and Flipkart affiliate product data and refreshes price and availability on a six-hour cadence.",
+  "trigger": {
+    "config": {
+      "trigger_type": "scheduled",
+      "schedule_mode": "interval",
+      "interval_value": 6,
+      "interval_unit": "hours"
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "marketplace_product_sync",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sync_marketplaces": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/marketplace-sync",
+            "method": "POST",
+            "body": { "provider": "all" }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Sync marketplace products",
+            "description": "Refresh Amazon and Flipkart product records"
+          }
+        }
+      }
+    ]
+  }
+}

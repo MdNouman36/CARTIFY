@@ -1,0 +1,16 @@
+{
+  "name": "MarketplaceSyncState",
+  "type": "object",
+  "description": "Idempotent status and audit state for scheduled marketplace synchronization runs.",
+  "properties": {
+    "scope": { "type": "string", "description": "Natural key for a provider or provider/category scope." },
+    "provider": { "type": "string", "enum": ["amazon", "flipkart"] },
+    "status": { "type": "string", "enum": ["success", "failed", "skipped"] },
+    "lastRunAt": { "type": "string" },
+    "lastSuccessAt": { "type": "string" },
+    "lastError": { "type": "string" },
+    "itemsImported": { "type": "number" },
+    "itemsUpdated": { "type": "number" }
+  },
+  "required": ["scope", "provider", "status", "lastRunAt", "itemsImported", "itemsUpdated"]
+}

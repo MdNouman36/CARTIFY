@@ -14,7 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { CATEGORIES, categoryName } from "@/lib/catalog";
+import { CATEGORIES, PRODUCTS, categoryName } from "@/lib/catalog";
+import { normalizeCuratedProducts, normalizeProductRecord } from "@/lib/marketplace/normalization";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/products/")({
@@ -54,36 +55,26 @@ function ProductsPage() {
   const [term, setTerm] = useState(search.q ?? "");
   const [open, setOpen] = useState(false);
 
-  const [apiProducts, setApiProducts] = useState([]);
-const [loading, setLoading] = useState(true);
-const [apiError, setApiError] = useState("");
+  const [apiProducts, setApiProducts] = useState(() => normalizeCuratedProducts(PRODUCTS));
 
-useEffect(() => {
-  fetch("http://localhost:8080/api/products")
-  .then((response) => {
-      if (!response.ok) throw new Error("Failed to load products");
-      return response.json();
-    })
-    .then((data) => {
-      const formatted = data.map((p) => ({
-        ...p,
-        id: p.externalId || String(p.id),
-        name: p.title,
-        image: p.imageUrl,
-        stock: p.stockQuantity ?? 0,
-        compareAt: p.originalPrice,
-        reviews: p.reviewCount ?? 0,
-        price: Number(p.price),
-        rating: Number(p.rating ?? 0),
-        tagline: p.tagline ?? "",
-        highlights: p.highlights ?? [],
-      }));
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/public-routes/products")
+      .then((response) => {
+        if (!response.ok) throw new Error("Failed to load products");
+        return response.json();
+      })
+      .then((data) => {
+        if (!cancelled && Array.isArray(data)) setApiProducts(data.map(normalizeProductRecord));
+      })
+      .catch(() => {
+        // Keep the existing curated catalogue visible when the sync endpoint is unavailable.
+      });
 
-      setApiProducts(formatted);
-    })
-    .catch((error) => setApiError(error.message))
-    .finally(() => setLoading(false));
-}, []);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     setTerm(search.q ?? "");
